@@ -1,0 +1,223 @@
+{
+ "$defs": {
+  "DemandRow": {
+   "additionalProperties": false,
+   "properties": {
+    "movement": {
+     "title": "Movement",
+     "type": "string"
+    },
+    "vclass": {
+     "enum": [
+      "car",
+      "bus",
+      "truck",
+      "motorcycle"
+     ],
+     "title": "Vclass",
+     "type": "string"
+    },
+    "t0_s": {
+     "title": "T0 S",
+     "type": "number"
+    },
+    "t1_s": {
+     "title": "T1 S",
+     "type": "number"
+    },
+    "veh_per_h": {
+     "title": "Veh Per H",
+     "type": "number"
+    }
+   },
+   "required": [
+    "movement",
+    "vclass",
+    "t0_s",
+    "t1_s",
+    "veh_per_h"
+   ],
+   "title": "DemandRow",
+   "type": "object"
+  },
+  "FitMetrics": {
+   "additionalProperties": false,
+   "properties": {
+    "window": {
+     "enum": [
+      "calibration",
+      "validation"
+     ],
+     "title": "Window",
+     "type": "string"
+    },
+    "geh_by_movement": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "description": "GEH of simulated vs observed hourly flow; < 5 is acceptable",
+     "title": "Geh By Movement",
+     "type": "object"
+    },
+    "geh_pass_share": {
+     "title": "Geh Pass Share",
+     "type": "number"
+    },
+    "queue_rmse_veh": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Queue Rmse Veh"
+    },
+    "delay_obs_s": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Delay Obs S"
+    },
+    "delay_sim_s": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Delay Sim S"
+    },
+    "n_seeds": {
+     "title": "N Seeds",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "window",
+    "geh_by_movement",
+    "geh_pass_share",
+    "n_seeds"
+   ],
+   "title": "FitMetrics",
+   "type": "object"
+  },
+  "Param": {
+   "additionalProperties": false,
+   "properties": {
+    "value": {
+     "title": "Value",
+     "type": "number"
+    },
+    "unit": {
+     "title": "Unit",
+     "type": "string"
+    },
+    "evidence": {
+     "enum": [
+      "measured",
+      "estimated",
+      "assumed",
+      "synthetic"
+     ],
+     "title": "Evidence",
+     "type": "string"
+    },
+    "note": {
+     "default": "",
+     "title": "Note",
+     "type": "string"
+    }
+   },
+   "required": [
+    "value",
+    "unit",
+    "evidence"
+   ],
+   "title": "Param",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "site_id": {
+   "title": "Site Id",
+   "type": "string"
+  },
+  "observations_source": {
+   "enum": [
+    "measured",
+    "synthetic"
+   ],
+   "title": "Observations Source",
+   "type": "string"
+  },
+  "demand": {
+   "items": {
+    "$ref": "#/$defs/DemandRow"
+   },
+   "title": "Demand",
+   "type": "array"
+  },
+  "demand_evidence": {
+   "enum": [
+    "measured",
+    "estimated",
+    "assumed",
+    "synthetic"
+   ],
+   "title": "Demand Evidence",
+   "type": "string"
+  },
+  "driver": {
+   "additionalProperties": {
+    "$ref": "#/$defs/Param"
+   },
+   "description": "SUMO vType parameters: accel, decel, tau, minGap, sigma, speedDev",
+   "title": "Driver",
+   "type": "object"
+  },
+  "saturation_flow": {
+   "additionalProperties": {
+    "$ref": "#/$defs/Param"
+   },
+   "description": "per arm, veh/h/lane",
+   "title": "Saturation Flow",
+   "type": "object"
+  },
+  "fit": {
+   "items": {
+    "$ref": "#/$defs/FitMetrics"
+   },
+   "title": "Fit",
+   "type": "array"
+  },
+  "limitations": {
+   "items": {
+    "type": "string"
+   },
+   "title": "Limitations",
+   "type": "array"
+  }
+ },
+ "required": [
+  "site_id",
+  "observations_source",
+  "demand",
+  "demand_evidence",
+  "driver"
+ ],
+ "title": "CalibratedModel",
+ "type": "object"
+}

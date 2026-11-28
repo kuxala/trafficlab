@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.env
+
+# Raw footage and model weights never go in git (size + privacy: faces / plates)
+data/video/
+*.mp4
+*.mov
+*.pt
+
+# Run artifacts are regenerable; committed evidence lives in results/
+runs/
+node_modules/
+web/dist/
+
+# per-developer Claude Code settings
+.claude/settings.local.json

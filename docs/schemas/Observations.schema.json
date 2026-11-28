@@ -1,0 +1,340 @@
+{
+ "$defs": {
+  "DelaySample": {
+   "additionalProperties": false,
+   "properties": {
+    "movement": {
+     "title": "Movement",
+     "type": "string"
+    },
+    "t_enter_s": {
+     "description": "vehicle enters the entry zone",
+     "title": "T Enter S",
+     "type": "number"
+    },
+    "t_exit_s": {
+     "description": "vehicle crosses the stop line",
+     "title": "T Exit S",
+     "type": "number"
+    },
+    "stopped_s": {
+     "title": "Stopped S",
+     "type": "number"
+    }
+   },
+   "required": [
+    "movement",
+    "t_enter_s",
+    "t_exit_s",
+    "stopped_s"
+   ],
+   "title": "DelaySample",
+   "type": "object"
+  },
+  "HeadwaySample": {
+   "additionalProperties": false,
+   "properties": {
+    "arm": {
+     "title": "Arm",
+     "type": "string"
+    },
+    "lane": {
+     "title": "Lane",
+     "type": "integer"
+    },
+    "t_green_start_s": {
+     "title": "T Green Start S",
+     "type": "number"
+    },
+    "headways_s": {
+     "description": "stop-line headways in queue order; first value = time from green to vehicle 1",
+     "items": {
+      "type": "number"
+     },
+     "title": "Headways S",
+     "type": "array"
+    }
+   },
+   "required": [
+    "arm",
+    "lane",
+    "t_green_start_s",
+    "headways_s"
+   ],
+   "title": "HeadwaySample",
+   "type": "object"
+  },
+  "MovementCount": {
+   "additionalProperties": false,
+   "properties": {
+    "movement": {
+     "title": "Movement",
+     "type": "string"
+    },
+    "t0_s": {
+     "title": "T0 S",
+     "type": "number"
+    },
+    "t1_s": {
+     "title": "T1 S",
+     "type": "number"
+    },
+    "counts": {
+     "additionalProperties": {
+      "type": "integer"
+     },
+     "propertyNames": {
+      "enum": [
+       "car",
+       "bus",
+       "truck",
+       "motorcycle"
+      ]
+     },
+     "title": "Counts",
+     "type": "object"
+    }
+   },
+   "required": [
+    "movement",
+    "t0_s",
+    "t1_s",
+    "counts"
+   ],
+   "title": "MovementCount",
+   "type": "object"
+  },
+  "PhaseObservation": {
+   "additionalProperties": false,
+   "properties": {
+    "green": {
+     "description": "movement ids observed with green",
+     "items": {
+      "type": "string"
+     },
+     "title": "Green",
+     "type": "array"
+    },
+    "t_start_s": {
+     "title": "T Start S",
+     "type": "number"
+    },
+    "t_end_s": {
+     "title": "T End S",
+     "type": "number"
+    },
+    "method": {
+     "enum": [
+      "signal_head_colour",
+      "discharge_inference",
+      "manual"
+     ],
+     "title": "Method",
+     "type": "string"
+    }
+   },
+   "required": [
+    "green",
+    "t_start_s",
+    "t_end_s",
+    "method"
+   ],
+   "title": "PhaseObservation",
+   "type": "object"
+  },
+  "Provenance": {
+   "additionalProperties": false,
+   "properties": {
+    "source": {
+     "enum": [
+      "measured",
+      "synthetic"
+     ],
+     "title": "Source",
+     "type": "string"
+    },
+    "video": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Video"
+    },
+    "video_sha256": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Video Sha256"
+    },
+    "recorded_at": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "ISO local start time of the footage",
+     "title": "Recorded At"
+    },
+    "duration_s": {
+     "title": "Duration S",
+     "type": "number"
+    },
+    "generator": {
+     "description": "tool + version that produced this file",
+     "title": "Generator",
+     "type": "string"
+    },
+    "note": {
+     "default": "",
+     "title": "Note",
+     "type": "string"
+    }
+   },
+   "required": [
+    "source",
+    "duration_s",
+    "generator"
+   ],
+   "title": "Provenance",
+   "type": "object"
+  },
+  "QueueSample": {
+   "additionalProperties": false,
+   "properties": {
+    "arm": {
+     "title": "Arm",
+     "type": "string"
+    },
+    "t_s": {
+     "title": "T S",
+     "type": "number"
+    },
+    "queue_veh": {
+     "description": "vehicles stopped (speed < 1 m/s or < 2 px/frame) on the approach at t_s",
+     "title": "Queue Veh",
+     "type": "integer"
+    },
+    "queue_m": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Queue M"
+    }
+   },
+   "required": [
+    "arm",
+    "t_s",
+    "queue_veh"
+   ],
+   "title": "QueueSample",
+   "type": "object"
+  },
+  "Window": {
+   "additionalProperties": false,
+   "properties": {
+    "t0_s": {
+     "title": "T0 S",
+     "type": "number"
+    },
+    "t1_s": {
+     "title": "T1 S",
+     "type": "number"
+    }
+   },
+   "required": [
+    "t0_s",
+    "t1_s"
+   ],
+   "title": "Window",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "site_id": {
+   "title": "Site Id",
+   "type": "string"
+  },
+  "provenance": {
+   "$ref": "#/$defs/Provenance"
+  },
+  "interval_s": {
+   "default": 300,
+   "title": "Interval S",
+   "type": "number"
+  },
+  "counts": {
+   "items": {
+    "$ref": "#/$defs/MovementCount"
+   },
+   "title": "Counts",
+   "type": "array"
+  },
+  "queues": {
+   "items": {
+    "$ref": "#/$defs/QueueSample"
+   },
+   "title": "Queues",
+   "type": "array"
+  },
+  "phases": {
+   "items": {
+    "$ref": "#/$defs/PhaseObservation"
+   },
+   "title": "Phases",
+   "type": "array"
+  },
+  "headways": {
+   "items": {
+    "$ref": "#/$defs/HeadwaySample"
+   },
+   "title": "Headways",
+   "type": "array"
+  },
+  "delays": {
+   "items": {
+    "$ref": "#/$defs/DelaySample"
+   },
+   "title": "Delays",
+   "type": "array"
+  },
+  "calibration": {
+   "$ref": "#/$defs/Window",
+   "description": "time window used to fit the model"
+  },
+  "validation": {
+   "$ref": "#/$defs/Window",
+   "description": "held-out window; never used for fitting or for choosing interventions"
+  }
+ },
+ "required": [
+  "site_id",
+  "provenance",
+  "counts",
+  "calibration",
+  "validation"
+ ],
+ "title": "Observations",
+ "type": "object"
+}

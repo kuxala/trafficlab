@@ -1,0 +1,41 @@
+[project]
+name = "trafficlab"
+version = "0.1.0"
+description = "Traffic camera footage -> measured observations -> calibrated SUMO twin -> constrained optimisation -> evidence-labelled report"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic>=2.7",
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "pandas>=2.2",
+    "pyarrow>=25,<26",  # libsumo 1.28 is built against libarrow 25
+    "optuna>=4.0",
+    "eclipse-sumo==1.28.0",
+    "libsumo==1.28.0",
+    "sumolib==1.28.0",
+    "traci==1.28.0",
+]
+
+[project.optional-dependencies]
+# Heavy (torch). Only workstream 1 needs it. NOTE: ultralytics is AGPL-3.0 -> fine for the hackathon,
+# must be swapped (rfdetr + trackers, both Apache-2.0) or licensed before any commercial use.
+vision = ["ultralytics>=8.4", "lap>=0.5.12", "supervision>=0.26", "opencv-python>=4.10"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+trafficlab = "trafficlab.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/trafficlab"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: runs SUMO for more than a few seconds"]

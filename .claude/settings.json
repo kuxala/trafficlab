@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(make setup)",
+      "Bash(make setup-vision)",
+      "Bash(make demo:*)",
+      "Bash(make model:*)",
+      "Bash(make optimize:*)",
+      "Bash(make animate:*)",
+      "Bash(make report:*)",
+      "Bash(make schemas)",
+      "Bash(make lint)",
+      "Bash(.venv/bin/trafficlab:*)",
+      "Bash(.venv/bin/ruff:*)",
+      "Bash(uv pip install:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./data/video/**)",
+      "Bash(git push:*)"
+    ]
+  }
+}

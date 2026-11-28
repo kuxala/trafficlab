@@ -1,0 +1,404 @@
+{
+ "$defs": {
+  "Arm": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "short id used everywhere, e.g. 'N'",
+     "title": "Id",
+     "type": "string"
+    },
+    "name": {
+     "default": "",
+     "title": "Name",
+     "type": "string"
+    },
+    "bearing_deg": {
+     "description": "direction from the intersection centre outwards, 0 = north, clockwise",
+     "title": "Bearing Deg",
+     "type": "number"
+    },
+    "lanes_in": {
+     "items": {
+      "$ref": "#/$defs/Lane"
+     },
+     "title": "Lanes In",
+     "type": "array"
+    },
+    "lanes_out": {
+     "title": "Lanes Out",
+     "type": "integer"
+    },
+    "speed_limit_kmh": {
+     "default": 50,
+     "title": "Speed Limit Kmh",
+     "type": "number"
+    },
+    "length_m": {
+     "default": 300,
+     "description": "modelled approach length; must exceed the longest observed queue",
+     "title": "Length M",
+     "type": "number"
+    },
+    "crosswalk_width_m": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "kerb-to-kerb distance pedestrians cross on this arm",
+     "title": "Crosswalk Width M"
+    },
+    "evidence": {
+     "default": "assumed",
+     "enum": [
+      "measured",
+      "estimated",
+      "assumed",
+      "synthetic"
+     ],
+     "title": "Evidence",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "bearing_deg",
+    "lanes_in",
+    "lanes_out"
+   ],
+   "title": "Arm",
+   "type": "object"
+  },
+  "Camera": {
+   "additionalProperties": false,
+   "properties": {
+    "fps": {
+     "title": "Fps",
+     "type": "number"
+    },
+    "width_px": {
+     "title": "Width Px",
+     "type": "integer"
+    },
+    "height_px": {
+     "title": "Height Px",
+     "type": "integer"
+    },
+    "zones": {
+     "items": {
+      "$ref": "#/$defs/Zone"
+     },
+     "title": "Zones",
+     "type": "array"
+    },
+    "image_points_px": {
+     "description": ">=4 ground points in the image",
+     "items": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "type": "array"
+     },
+     "title": "Image Points Px",
+     "type": "array"
+    },
+    "world_points_m": {
+     "description": "same points in metres (x east, y north, origin = centre)",
+     "items": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "type": "array"
+     },
+     "title": "World Points M",
+     "type": "array"
+    }
+   },
+   "required": [
+    "fps",
+    "width_px",
+    "height_px"
+   ],
+   "title": "Camera",
+   "type": "object"
+  },
+  "Lane": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "description": "0 = kerbside (rightmost) lane, SUMO convention",
+     "title": "Index",
+     "type": "integer"
+    },
+    "movements": {
+     "description": "movement ids allowed from this lane, e.g. ['N_S', 'N_W']",
+     "items": {
+      "type": "string"
+     },
+     "title": "Movements",
+     "type": "array"
+    }
+   },
+   "required": [
+    "index",
+    "movements"
+   ],
+   "title": "Lane",
+   "type": "object"
+  },
+  "Movement": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "'<from_arm>_<to_arm>'",
+     "title": "Id",
+     "type": "string"
+    },
+    "from_arm": {
+     "title": "From Arm",
+     "type": "string"
+    },
+    "to_arm": {
+     "title": "To Arm",
+     "type": "string"
+    },
+    "turn": {
+     "enum": [
+      "left",
+      "through",
+      "right",
+      "uturn"
+     ],
+     "title": "Turn",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "from_arm",
+    "to_arm",
+    "turn"
+   ],
+   "title": "Movement",
+   "type": "object"
+  },
+  "Phase": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "green": {
+     "description": "movement ids that have green in this phase",
+     "items": {
+      "type": "string"
+     },
+     "title": "Green",
+     "type": "array"
+    },
+    "green_s": {
+     "title": "Green S",
+     "type": "number"
+    },
+    "yellow_s": {
+     "default": 3,
+     "title": "Yellow S",
+     "type": "number"
+    },
+    "all_red_s": {
+     "default": 1,
+     "title": "All Red S",
+     "type": "number"
+    },
+    "min_green_s": {
+     "default": 7,
+     "title": "Min Green S",
+     "type": "number"
+    },
+    "ped_crossings": {
+     "description": "arm ids whose crosswalk runs with this phase",
+     "items": {
+      "type": "string"
+     },
+     "title": "Ped Crossings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "name",
+    "green",
+    "green_s"
+   ],
+   "title": "Phase",
+   "type": "object"
+  },
+  "SignalPlan": {
+   "additionalProperties": false,
+   "properties": {
+    "phases": {
+     "items": {
+      "$ref": "#/$defs/Phase"
+     },
+     "title": "Phases",
+     "type": "array"
+    },
+    "evidence": {
+     "default": "assumed",
+     "enum": [
+      "measured",
+      "estimated",
+      "assumed",
+      "synthetic"
+     ],
+     "title": "Evidence",
+     "type": "string"
+    },
+    "note": {
+     "default": "",
+     "title": "Note",
+     "type": "string"
+    }
+   },
+   "required": [
+    "phases"
+   ],
+   "title": "SignalPlan",
+   "type": "object"
+  },
+  "Zone": {
+   "additionalProperties": false,
+   "properties": {
+    "arm": {
+     "title": "Arm",
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "entry",
+      "exit",
+      "stopline",
+      "signal_head"
+     ],
+     "title": "Kind",
+     "type": "string"
+    },
+    "polygon_px": {
+     "items": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "type": "array"
+     },
+     "title": "Polygon Px",
+     "type": "array"
+    }
+   },
+   "required": [
+    "arm",
+    "kind",
+    "polygon_px"
+   ],
+   "title": "Zone",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "id": {
+   "title": "Id",
+   "type": "string"
+  },
+  "name": {
+   "title": "Name",
+   "type": "string"
+  },
+  "lat": {
+   "anyOf": [
+    {
+     "type": "number"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Lat"
+  },
+  "lon": {
+   "anyOf": [
+    {
+     "type": "number"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Lon"
+  },
+  "arms": {
+   "items": {
+    "$ref": "#/$defs/Arm"
+   },
+   "title": "Arms",
+   "type": "array"
+  },
+  "movements": {
+   "items": {
+    "$ref": "#/$defs/Movement"
+   },
+   "title": "Movements",
+   "type": "array"
+  },
+  "signal": {
+   "$ref": "#/$defs/SignalPlan"
+  },
+  "camera": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Camera"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null
+  }
+ },
+ "required": [
+  "id",
+  "name",
+  "arms",
+  "movements",
+  "signal"
+ ],
+ "title": "Site",
+ "type": "object"
+}

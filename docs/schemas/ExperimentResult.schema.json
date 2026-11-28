@@ -1,0 +1,448 @@
+{
+ "$defs": {
+  "ArmSummary": {
+   "additionalProperties": false,
+   "properties": {
+    "scenario": {
+     "$ref": "#/$defs/Scenario"
+    },
+    "demand_scale": {
+     "title": "Demand Scale",
+     "type": "number"
+    },
+    "n_seeds": {
+     "title": "N Seeds",
+     "type": "integer"
+    },
+    "mean": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Mean",
+     "type": "object"
+    },
+    "vs_baseline": {
+     "description": "paired by seed, bootstrap 95% CI",
+     "items": {
+      "$ref": "#/$defs/Delta"
+     },
+     "title": "Vs Baseline",
+     "type": "array"
+    },
+    "constraint_violations": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraint Violations",
+     "type": "array"
+    }
+   },
+   "required": [
+    "scenario",
+    "demand_scale",
+    "n_seeds",
+    "mean"
+   ],
+   "title": "ArmSummary",
+   "type": "object"
+  },
+  "Delta": {
+   "additionalProperties": false,
+   "properties": {
+    "metric": {
+     "title": "Metric",
+     "type": "string"
+    },
+    "mean": {
+     "title": "Mean",
+     "type": "number"
+    },
+    "ci95_low": {
+     "title": "Ci95 Low",
+     "type": "number"
+    },
+    "ci95_high": {
+     "title": "Ci95 High",
+     "type": "number"
+    },
+    "n": {
+     "title": "N",
+     "type": "integer"
+    },
+    "pct_of_baseline": {
+     "title": "Pct Of Baseline",
+     "type": "number"
+    }
+   },
+   "required": [
+    "metric",
+    "mean",
+    "ci95_low",
+    "ci95_high",
+    "n",
+    "pct_of_baseline"
+   ],
+   "title": "Delta",
+   "type": "object"
+  },
+  "Lane": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "description": "0 = kerbside (rightmost) lane, SUMO convention",
+     "title": "Index",
+     "type": "integer"
+    },
+    "movements": {
+     "description": "movement ids allowed from this lane, e.g. ['N_S', 'N_W']",
+     "items": {
+      "type": "string"
+     },
+     "title": "Movements",
+     "type": "array"
+    }
+   },
+   "required": [
+    "index",
+    "movements"
+   ],
+   "title": "Lane",
+   "type": "object"
+  },
+  "Phase": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "green": {
+     "description": "movement ids that have green in this phase",
+     "items": {
+      "type": "string"
+     },
+     "title": "Green",
+     "type": "array"
+    },
+    "green_s": {
+     "title": "Green S",
+     "type": "number"
+    },
+    "yellow_s": {
+     "default": 3,
+     "title": "Yellow S",
+     "type": "number"
+    },
+    "all_red_s": {
+     "default": 1,
+     "title": "All Red S",
+     "type": "number"
+    },
+    "min_green_s": {
+     "default": 7,
+     "title": "Min Green S",
+     "type": "number"
+    },
+    "ped_crossings": {
+     "description": "arm ids whose crosswalk runs with this phase",
+     "items": {
+      "type": "string"
+     },
+     "title": "Ped Crossings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "name",
+    "green",
+    "green_s"
+   ],
+   "title": "Phase",
+   "type": "object"
+  },
+  "Scenario": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "label": {
+     "title": "Label",
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "baseline",
+      "noop",
+      "analytic",
+      "signal",
+      "lanes",
+      "turn_ban",
+      "combined"
+     ],
+     "title": "Kind",
+     "type": "string"
+    },
+    "signal": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SignalPlan"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "replaces site.signal"
+    },
+    "lanes_in": {
+     "additionalProperties": {
+      "items": {
+       "$ref": "#/$defs/Lane"
+      },
+      "type": "array"
+     },
+     "description": "arm id -> replacement lane layout",
+     "title": "Lanes In",
+     "type": "object"
+    },
+    "banned_movements": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Banned Movements",
+     "type": "array"
+    },
+    "note": {
+     "default": "",
+     "title": "Note",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "label",
+    "kind"
+   ],
+   "title": "Scenario",
+   "type": "object"
+  },
+  "SignalPlan": {
+   "additionalProperties": false,
+   "properties": {
+    "phases": {
+     "items": {
+      "$ref": "#/$defs/Phase"
+     },
+     "title": "Phases",
+     "type": "array"
+    },
+    "evidence": {
+     "default": "assumed",
+     "enum": [
+      "measured",
+      "estimated",
+      "assumed",
+      "synthetic"
+     ],
+     "title": "Evidence",
+     "type": "string"
+    },
+    "note": {
+     "default": "",
+     "title": "Note",
+     "type": "string"
+    }
+   },
+   "required": [
+    "phases"
+   ],
+   "title": "SignalPlan",
+   "type": "object"
+  },
+  "SimMetrics": {
+   "additionalProperties": false,
+   "properties": {
+    "demand_veh": {
+     "description": "vehicles that wanted to depart",
+     "title": "Demand Veh",
+     "type": "integer"
+    },
+    "arrived_veh": {
+     "description": "throughput: vehicles that left the network before the horizon",
+     "title": "Arrived Veh",
+     "type": "integer"
+    },
+    "unfinished_veh": {
+     "description": "still inside or never inserted at the horizon; their delay is included",
+     "title": "Unfinished Veh",
+     "type": "integer"
+    },
+    "mean_delay_s": {
+     "description": "(timeLoss + departDelay) per demanded vehicle, unfinished included",
+     "title": "Mean Delay S",
+     "type": "number"
+    },
+    "p95_delay_s": {
+     "title": "P95 Delay S",
+     "type": "number"
+    },
+    "veh_hours_lost": {
+     "title": "Veh Hours Lost",
+     "type": "number"
+    },
+    "max_queue_veh": {
+     "additionalProperties": {
+      "type": "integer"
+     },
+     "title": "Max Queue Veh",
+     "type": "object"
+    },
+    "mean_delay_by_arm_s": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Mean Delay By Arm S",
+     "type": "object"
+    },
+    "fairness_max_over_mean": {
+     "description": "worst arm mean delay / overall mean delay",
+     "title": "Fairness Max Over Mean",
+     "type": "number"
+    }
+   },
+   "required": [
+    "demand_veh",
+    "arrived_veh",
+    "unfinished_veh",
+    "mean_delay_s",
+    "p95_delay_s",
+    "veh_hours_lost",
+    "max_queue_veh",
+    "mean_delay_by_arm_s",
+    "fairness_max_over_mean"
+   ],
+   "title": "SimMetrics",
+   "type": "object"
+  },
+  "SimResult": {
+   "additionalProperties": false,
+   "properties": {
+    "scenario_id": {
+     "title": "Scenario Id",
+     "type": "string"
+    },
+    "seed": {
+     "title": "Seed",
+     "type": "integer"
+    },
+    "demand_scale": {
+     "title": "Demand Scale",
+     "type": "number"
+    },
+    "metrics": {
+     "$ref": "#/$defs/SimMetrics"
+    },
+    "fcd_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Fcd Path"
+    }
+   },
+   "required": [
+    "scenario_id",
+    "seed",
+    "demand_scale",
+    "metrics"
+   ],
+   "title": "SimResult",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "site_id": {
+   "title": "Site Id",
+   "type": "string"
+  },
+  "observations_source": {
+   "enum": [
+    "measured",
+    "synthetic"
+   ],
+   "title": "Observations Source",
+   "type": "string"
+  },
+  "primary_metric": {
+   "default": "mean_delay_s",
+   "title": "Primary Metric",
+   "type": "string"
+  },
+  "search_seeds": {
+   "items": {
+    "type": "integer"
+   },
+   "title": "Search Seeds",
+   "type": "array"
+  },
+  "test_seeds": {
+   "description": "disjoint from search_seeds; all reported numbers use these",
+   "items": {
+    "type": "integer"
+   },
+   "title": "Test Seeds",
+   "type": "array"
+  },
+  "n_candidates_evaluated": {
+   "title": "N Candidates Evaluated",
+   "type": "integer"
+  },
+  "noise_floor_pct": {
+   "description": "|A/A| difference between two disjoint baseline seed sets, % of baseline",
+   "title": "Noise Floor Pct",
+   "type": "number"
+  },
+  "arms": {
+   "items": {
+    "$ref": "#/$defs/ArmSummary"
+   },
+   "title": "Arms",
+   "type": "array"
+  },
+  "results": {
+   "items": {
+    "$ref": "#/$defs/SimResult"
+   },
+   "title": "Results",
+   "type": "array"
+  },
+  "limitations": {
+   "items": {
+    "type": "string"
+   },
+   "title": "Limitations",
+   "type": "array"
+  }
+ },
+ "required": [
+  "site_id",
+  "observations_source",
+  "search_seeds",
+  "test_seeds",
+  "n_candidates_evaluated",
+  "noise_floor_pct",
+  "arms",
+  "results",
+  "limitations"
+ ],
+ "title": "ExperimentResult",
+ "type": "object"
+}
