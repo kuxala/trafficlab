@@ -1,7 +1,7 @@
 RUN ?= runs/demo
 PY := .venv/bin/python
 
-.PHONY: setup setup-vision demo model optimize report schemas test test-all lint
+.PHONY: setup setup-vision demo model optimize animate report viewer schemas test test-all lint
 
 setup:            ## core env: SUMO, optimiser, report (WS2 + WS3 need only this)
 	uv venv --python 3.12
@@ -15,6 +15,9 @@ demo:             ## SYNTHETIC end-to-end: fixture -> model -> experiment -> ani
 
 model optimize animate report:  ## re-run one stage on an existing run dir: make optimize RUN=runs/<id>
 	.venv/bin/trafficlab $@ --run $(RUN)
+
+viewer:           ## web viewer, http://localhost:5173/?run=demo (Node 20+; reads results/<run> then runs/<run>)
+	cd web && npm install --no-audit --no-fund && npm run dev
 
 schemas:          ## JSON Schemas of the contracts -> docs/schemas/
 	.venv/bin/trafficlab schemas

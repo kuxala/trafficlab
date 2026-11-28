@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field, model_validator
 Evidence = Literal["measured", "estimated", "assumed", "synthetic"]
 VehicleClass = Literal["car", "bus", "truck", "motorcycle"]
 Turn = Literal["left", "through", "right", "uturn"]
+Verdict = Literal["reference", "violates constraints", "no detectable difference", "lower simulated delay", "higher simulated delay"]
 
 TRACK_COLUMNS = ["frame", "t_s", "track_id", "cls", "conf", "x_px", "y_px", "w_px", "h_px", "x_m", "y_m"]
 """tracks.parquet: one row per detection. (x_px, y_px) = bottom-centre of the box (ground contact point).
@@ -271,6 +272,7 @@ class ArmSummary(Contract):
     mean: dict[str, float]
     vs_baseline: list[Delta] = Field(default_factory=list, description="paired by seed, bootstrap 95% CI")
     constraint_violations: list[str] = Field(default_factory=list)
+    verdict: Verdict = Field("reference", description="wording rule applied to mean_delay_s; the only text a UI may show")
 
 
 class ExperimentResult(Contract):

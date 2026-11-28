@@ -11,6 +11,7 @@ processed. No result in this repository is a finding about a real intersection.
 make setup          # Python 3.12 + SUMO 1.28 from pip (needs uv). WS2 and WS3 need only this
 make demo           # synthetic end-to-end, ~75 s  → runs/demo/report.html
 make setup-vision   # adds torch + ultralytics (WS1 only, ~2 GB)
+make viewer         # web viewer → http://localhost:5173/?run=demo (any run dir: ?run=<id>)
 ```
 
 ## Stages
@@ -33,6 +34,7 @@ src/trafficlab/model/         WS2  calibrate.py (observations → model), analyt
 src/trafficlab/sim/           WS2  network.py (site.json → SUMO), runner.py (libsumo, metrics)
 src/trafficlab/optim/         WS3  experiment.py (controls, search, held-out evaluation, bootstrap)
 src/trafficlab/report/        WS3  build.py (wording rules, report.html)
+web/                          WS1  static viewer (Vite + React + TS): footage, measurements, twin animation, interventions
 docs/                         PRD, ARCHITECTURE, PROTOCOL, PRIOR_RESEARCH, plans/ws1-3
 data/sites/<id>/site.json     hand-authored intersection descriptions (committed)
 results/<id>/                 contract files worth keeping as evidence (committed)

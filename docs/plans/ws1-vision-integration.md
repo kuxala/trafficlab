@@ -22,7 +22,8 @@ Writes `tracks.parquet`, `observations.json`, the web viewer. Reads `experiment.
 | 5 | Annotated video: boxes, track ids, zone polygons, running counts (`supervision` annotators), downscaled, persons blurred | mp4 plays in the viewer |
 | 6 | Web viewer (`web/`, Vite + React + TS, static): footage panel, measurement charts, twin canvas animating `animation.baseline.json` and `animation.searched.json` side by side, comparison table from `experiment.json`, synthetic banner from `provenance.source` | opens from `results/<id>/` with no backend |
 
-Start task 6 now against `runs/demo/` (synthetic); the file formats will not change.
+Task 6 is scaffolded (`make viewer`): all four panels render from `runs/demo/`. Remaining: the footage panel needs
+`annotated.mp4` in the run directory (task 5), and the manual-count comparison (task 3) has no panel yet.
 
 ## 2. Should
 - Homography (4+ ground points → metres) so queues are in metres and speeds exist.

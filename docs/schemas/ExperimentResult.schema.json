@@ -35,6 +35,19 @@
      },
      "title": "Constraint Violations",
      "type": "array"
+    },
+    "verdict": {
+     "default": "reference",
+     "description": "wording rule applied to mean_delay_s; the only text a UI may show",
+     "enum": [
+      "reference",
+      "violates constraints",
+      "no detectable difference",
+      "lower simulated delay",
+      "higher simulated delay"
+     ],
+     "title": "Verdict",
+     "type": "string"
     }
    },
    "required": [

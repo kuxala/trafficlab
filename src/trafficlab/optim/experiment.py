@@ -25,6 +25,7 @@ from trafficlab.contracts import (
     SignalPlan,
     SimResult,
     Site,
+    Verdict,
 )
 from trafficlab.model import analytic
 from trafficlab.sim import runner
@@ -58,6 +59,18 @@ def bootstrap_delta(candidate: np.ndarray, baseline: np.ndarray, metric: str, n_
     base = float(baseline.mean())
     return Delta(metric=metric, mean=float(diff.mean()), ci95_low=float(np.percentile(means, 2.5)),
                  ci95_high=float(np.percentile(means, 97.5)), n=len(diff), pct_of_baseline=100 * float(diff.mean()) / base if base else 0.0)
+
+
+def verdict(deltas: list[Delta], constraint_violations: list[str], noise_floor_pct: float) -> Verdict:
+    """An effect counts only if its 95% CI excludes zero AND it exceeds the A/A noise floor."""
+    delta = next((d for d in deltas if d.metric == "mean_delay_s"), None)
+    if delta is None:
+        return "reference"
+    if constraint_violations:
+        return "violates constraints"
+    if not ((delta.ci95_high < 0 or delta.ci95_low > 0) and abs(delta.pct_of_baseline) > noise_floor_pct):
+        return "no detectable difference"
+    return "lower simulated delay" if delta.mean < 0 else "higher simulated delay"
 
 
 def _values(results: list[SimResult], scenario_id: str, scale: float, seeds: list[int], metric: str) -> np.ndarray:
@@ -101,6 +114,7 @@ def run_experiment(site: Site, model: CalibratedModel, work: Path, n_trials: int
 
     base_mean = _values(results, "baseline", 1.0, TEST_SEEDS, "mean_delay_s").mean()
     aa_mean = _values(results, "baseline_aa", 1.0, AA_SEEDS, "mean_delay_s").mean()
+    noise_floor_pct = 100 * abs(aa_mean - base_mean) / base_mean
     arms = []
     for sc in scenarios:
         for scale in DEMAND_SCALES:
@@ -110,11 +124,12 @@ def run_experiment(site: Site, model: CalibratedModel, work: Path, n_trials: int
             deltas = [] if sc.id == "baseline" else [
                 bootstrap_delta(_values(results, sc.id, scale, TEST_SEEDS, m), _values(results, "baseline", scale, TEST_SEEDS, m), m)
                 for m in METRICS]
+            broken = violations(site, sc.signal or site.signal)
             arms.append(ArmSummary(scenario=sc, demand_scale=scale, n_seeds=len(TEST_SEEDS), mean=mean, vs_baseline=deltas,
-                                   constraint_violations=violations(site, sc.signal or site.signal)))
+                                   constraint_violations=broken, verdict=verdict(deltas, broken, noise_floor_pct)))
     return ExperimentResult(
         site_id=site.id, observations_source=model.observations_source, search_seeds=SEARCH_SEEDS, test_seeds=TEST_SEEDS,
-        n_candidates_evaluated=n_evaluated, noise_floor_pct=100 * abs(aa_mean - base_mean) / base_mean,
+        n_candidates_evaluated=n_evaluated, noise_floor_pct=noise_floor_pct,
         arms=arms, results=[r for r in results if r.scenario_id != "baseline_aa"],
         limitations=[
             "All intervention effects are SIMULATED. Nothing here has been measured on the street.",

@@ -16,7 +16,8 @@ and report whether the minimum is distinguishable from the baseline and from the
 | 2 | Add `searched` vs `webster` paired comparison (today each is compared only with the baseline) | a row in the report; if the search does not beat Webster, the report says so |
 | 3 | Objective landscape: mean delay over the green-split grid for a 2-phase plan (≈ 30 x 30 points x 5 seeds) | heat-map data in `experiment.json` for the viewer: shows the optimum, the baseline and how flat the basin is |
 | 4 | Robust objective: optimise the mean over demand x{0.8, 1.0, 1.2} or the worst case, compare with the nominal optimum | one extra arm |
-| 5 | Run on the real `model.json` | `results/<id>/experiment.json` + `report.html` |
+| 5 | Saturation sweep: baseline vs best plan at demand x0.5 … x1.5 in steps of 0.1 | curve of delay saving vs demand level: shows at which load re-timing helps and where it stops helping (too many cars for any plan) |
+| 6 | Run on the real `model.json` | `results/<id>/experiment.json` + `report.html` |
 
 ## Should
 - Phase structure as a discrete choice (protected left phase vs permissive) on top of the split search.

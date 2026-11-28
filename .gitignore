@@ -19,3 +19,6 @@ web/dist/
 
 # per-developer Claude Code settings
 .claude/settings.local.json
+
+# browser-check screenshots
+.playwright-mcp/

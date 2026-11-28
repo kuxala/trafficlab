@@ -9,7 +9,7 @@ from html import escape
 from pathlib import Path
 
 from trafficlab import io
-from trafficlab.contracts import ArmSummary, CalibratedModel, ExperimentResult, Observations, Site
+from trafficlab.contracts import CalibratedModel, ExperimentResult, Observations, Site
 
 CSS = """body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:32px auto;padding:0 16px;color:#111}
 table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #ccc;padding:6px 8px;text-align:right}
@@ -17,16 +17,7 @@ th:first-child,td:first-child{text-align:left}.banner{background:#b00020;color:#
 .tag{font-size:12px;padding:1px 6px;border:1px solid #888;border-radius:3px}.good{color:#0a6b2d}.bad{color:#b00020}.muted{color:#666}"""
 
 
-def verdict(arm: ArmSummary, noise_floor_pct: float) -> str:
-    delta = next((d for d in arm.vs_baseline if d.metric == "mean_delay_s"), None)
-    if delta is None:
-        return "reference"
-    if arm.constraint_violations:
-        return '<span class="bad">violates constraints</span>'
-    detectable = (delta.ci95_high < 0 or delta.ci95_low > 0) and abs(delta.pct_of_baseline) > noise_floor_pct
-    if not detectable:
-        return "no detectable difference"
-    return '<span class="good">lower simulated delay</span>' if delta.mean < 0 else '<span class="bad">higher simulated delay</span>'
+VERDICT_CLASS = {"lower simulated delay": "good", "higher simulated delay": "bad", "violates constraints": "bad"}
 
 
 def build(run_dir: Path) -> Path:
@@ -58,7 +49,7 @@ def build(run_dir: Path) -> Path:
         m = arm.mean
         h.append(f"<tr><td>{escape(arm.scenario.label)}</td><td>x{arm.demand_scale:g}</td><td>{m['mean_delay_s']:.1f}</td><td>{delta}</td>"
                  f"<td>{m['p95_delay_s']:.0f}</td><td>{m['max_queue_veh']:.0f}</td><td>{m['unfinished_veh']:.0f}</td>"
-                 f"<td>{m['fairness_max_over_mean']:.2f}</td><td>{verdict(arm, exp.noise_floor_pct)}</td></tr>")
+                 f"<td>{m['fairness_max_over_mean']:.2f}</td><td><span class='{VERDICT_CLASS.get(arm.verdict, '')}'>{arm.verdict}</span></td></tr>")
     h.append("</table><h3>Signal plans</h3><table><tr><th>Scenario</th><th>Greens (s)</th><th>Cycle (s)</th><th>Constraint check</th></tr>")
     for arm in [a for a in exp.arms if a.demand_scale == 1.0]:
         plan = arm.scenario.signal or site.signal
