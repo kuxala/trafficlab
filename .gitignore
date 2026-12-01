@@ -22,3 +22,7 @@ web/dist/
 
 # browser-check screenshots
 .playwright-mcp/
+
+# routing-lab internal/hosting files
+routing-lab/scripts/research.md
+routing-lab/.openai/
